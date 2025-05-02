@@ -93,3 +93,14 @@ To launch the TIAGo robot in Gazebo, run:
 ```bash
 ros2 launch tiago_gazebo tiago_gazebo.launch.py is_public_sim:=True
 ```
+
+### Running Task 1: Head Scan and ArUco Detection
+
+To launch the full Task 1 setup, which includes head scanning and ArUco marker detection, run:
+
+```bash
+ros2 launch tiago_head_scan head_scan.launch.py
+```
+
+This will start both the head movement node and the ArUco detection node.
+
