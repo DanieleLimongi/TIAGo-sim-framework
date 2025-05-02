@@ -1,0 +1,6 @@
+source;share/tiago_head_scan/hook/pythonpath.ps1
+source;share/tiago_head_scan/hook/pythonpath.dsv
+source;share/tiago_head_scan/hook/pythonpath.sh
+source;share/tiago_head_scan/hook/ament_prefix_path.ps1
+source;share/tiago_head_scan/hook/ament_prefix_path.dsv
+source;share/tiago_head_scan/hook/ament_prefix_path.sh
