@@ -8,6 +8,8 @@ To run the simulation locally, you need to download and install the TIAGo simula
 
 > ⚠️ **Important:** The `tiago_public_ws` workspace must be installed **outside** of this repository (not inside `tiago-sim-framework`). This repository provides custom files to be copied into the `tiago_public_ws` workspace.
 
+> 📎 **Reference:** The official TIAGo simulation repository is available here: [pal-robotics/tiago\_simulation](https://github.com/pal-robotics/tiago_simulation)
+
 ### Prerequisites
 
 1. Install ROS 2 Humble by following the [official installation guide](https://docs.ros.org/en/humble/Installation.html).
