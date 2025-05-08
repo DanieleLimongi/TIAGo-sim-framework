@@ -30,8 +30,16 @@ class ArucoDetector(Node):
         self.create_subscription(CameraInfo, '/head_front_camera/rgb/camera_info', self.camera_info_callback, 10)
 
         # Publishers
+        """
         self.pub_pose_camera = self.create_publisher(PoseStamped, '/aruco_marker/pose_camera', 10)
         self.pub_pose_base = self.create_publisher(PoseStamped, '/aruco_marker/pose_base', 10)
+        """
+        self.pub_marker_1 = self.create_publisher(PoseStamped, '/aruco_marker/numero_1', 10)
+        self.pub_marker_2 = self.create_publisher(PoseStamped, '/aruco_marker/numero_2', 10)
+        self.pub_marker_3 = self.create_publisher(PoseStamped, '/aruco_marker/numero_3', 10)
+        self.pub_marker_4 = self.create_publisher(PoseStamped, '/aruco_marker/numero_4', 10)
+
+        
 
         # TF2 buffer e listener
         self.tf_buffer = tf2_ros.Buffer()
@@ -86,7 +94,7 @@ class ArucoDetector(Node):
 
                 # self.get_logger().info(f"Pose in camera frame: {pose_cam}")
 
-                self.pub_pose_camera.publish(pose_cam)
+                # self.pub_pose_camera.publish(pose_cam)
 
                 # -------- POSE IN BASE FRAME --------
                 try:
@@ -100,13 +108,23 @@ class ArucoDetector(Node):
 
                     pose_base = tf2_geometry_msgs.do_transform_pose_stamped(pose_cam, transform) # ERRORE QUi
 
-                    self.pub_pose_base.publish(pose_base)
+                    if marker_id[0] == 1:
+                        self.pub_marker_1.publish(pose_base)
+                        self.get_logger().info(f"Marker 1 detected")
+                    elif marker_id[0] == 2:
+                        self.pub_marker_2.publish(pose_base)
+                    elif marker_id[0] == 3:
+                        self.pub_marker_3.publish(pose_base)
+                    elif marker_id[0] == 4:
+                        self.pub_marker_4.publish(pose_base)
+
+                    # self.pub_pose_base.publish(pose_base)
                     # self.get_logger().info(f"Trasformazione riuscita. pose_base è: {pose_base}")
 
                     self.get_logger().info(f'Marker ID: {marker_id[0]} - Base Frame Pos: '
-                                        f'x={pose_base.pose.position.x:.2f}, '
-                                        f'y={pose_base.pose.position.y:.2f}, '
-                                        f'z={pose_base.pose.position.z:.2f}')
+                                       f'x={pose_base.pose.position.x:.2f}, '
+                                       f'y={pose_base.pose.position.y:.2f}, '
+                                       f'z={pose_base.pose.position.z:.2f}')
 
                 except Exception as e:
                     self.get_logger().warn(f'TF transform failed: {str(e)}')
