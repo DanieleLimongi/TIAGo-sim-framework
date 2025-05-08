@@ -30,16 +30,10 @@ class ArucoDetector(Node):
         self.create_subscription(CameraInfo, '/head_front_camera/rgb/camera_info', self.camera_info_callback, 10)
 
         # Publishers
-        """
-        self.pub_pose_camera = self.create_publisher(PoseStamped, '/aruco_marker/pose_camera', 10)
-        self.pub_pose_base = self.create_publisher(PoseStamped, '/aruco_marker/pose_base', 10)
-        """
         self.pub_marker_1 = self.create_publisher(PoseStamped, '/aruco_marker/numero_1', 10)
         self.pub_marker_2 = self.create_publisher(PoseStamped, '/aruco_marker/numero_2', 10)
         self.pub_marker_3 = self.create_publisher(PoseStamped, '/aruco_marker/numero_3', 10)
         self.pub_marker_4 = self.create_publisher(PoseStamped, '/aruco_marker/numero_4', 10)
-
-        
 
         # TF2 buffer e listener
         self.tf_buffer = tf2_ros.Buffer()
@@ -71,8 +65,6 @@ class ArucoDetector(Node):
                 rvec = rvecs[i][0]
                 tvec = tvecs[i][0]
 
-                # self.get_logger().info(f'Marker ID: {marker_id[0]} - Camera Frame Pos: {tvec.round(3)}')
-
                 # -------- POSE IN CAMERA FRAME --------
                 pose_cam = PoseStamped()
                 pose_cam.header.stamp = self.get_clock().now().to_msg()
@@ -92,10 +84,6 @@ class ArucoDetector(Node):
                 pose_cam.pose.orientation.z = quat[2]
                 pose_cam.pose.orientation.w = quat[3]
 
-                # self.get_logger().info(f"Pose in camera frame: {pose_cam}")
-
-                # self.pub_pose_camera.publish(pose_cam)
-
                 # -------- POSE IN BASE FRAME --------
                 try:
                     transform = self.tf_buffer.lookup_transform(
@@ -103,10 +91,8 @@ class ArucoDetector(Node):
                         # 'head_front_camera_color_optical_frame',
                         'head_front_camera_optical_frame',
                         rclpy.time.Time())
-                    
-                    #self.get_logger().info(f"Trasformazione trovata! :) - Transform: {transform}")
 
-                    pose_base = tf2_geometry_msgs.do_transform_pose_stamped(pose_cam, transform) # ERRORE QUi
+                    pose_base = tf2_geometry_msgs.do_transform_pose_stamped(pose_cam, transform) 
 
                     if marker_id[0] == 1:
                         self.pub_marker_1.publish(pose_base)
@@ -117,9 +103,6 @@ class ArucoDetector(Node):
                         self.pub_marker_3.publish(pose_base)
                     elif marker_id[0] == 4:
                         self.pub_marker_4.publish(pose_base)
-
-                    # self.pub_pose_base.publish(pose_base)
-                    # self.get_logger().info(f"Trasformazione riuscita. pose_base è: {pose_base}")
 
                     self.get_logger().info(f'Marker ID: {marker_id[0]} - Base Frame Pos: '
                                        f'x={pose_base.pose.position.x:.2f}, '
