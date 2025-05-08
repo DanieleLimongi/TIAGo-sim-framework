@@ -1,51 +1,45 @@
 #!/bin/bash
 
 # =============================================================
-# TIAGo Simulation File Setup Script
-# Run this script from the Tiago-Sim-Framework/ directory
+# TIAGo Simulation File Overwrite Script
+# Run this script from the Tiago_Sim_Framework/ directory
 # It copies custom launch, world, and model files into the workspace
 # =============================================================
 
-# Define source and target paths
-SRC_DIR="$(pwd)/custom_tiago_files"         # Path to custom files (launch, models, worlds)
-TARGET_WS="$(pwd)/tiago_public_ws"          # Path to your ROS 2 workspace
+# Set the root directory (should be Tiago_Sim_Framework)
+ROOT_DIR=$(pwd)
 
-# === 1. Replace the launch file ===
-echo "Copying custom launch file..."
-cp -v "$SRC_DIR/launch/tiago_gazebo.launch.py" \
-      "$TARGET_WS/src/tiago_simulation/tiago_gazebo/launch/"
+# Define source and target directories
+CUSTOM_DIR="$ROOT_DIR/custom_tiago_files"
+TARGET_LAUNCH="$ROOT_DIR/tiago_public_ws/src/tiago_simulation/tiago_gazebo/launch"
+TARGET_WORLDS="$ROOT_DIR/tiago_public_ws/src/pal_gazebo_worlds/worlds"
+TARGET_MODELS="$ROOT_DIR/tiago_public_ws/src/pal_gazebo_worlds/models"
 
-# === 2. Add or overwrite world files ===
-WORLD_SRC="$SRC_DIR/worlds"
-WORLD_DST="$TARGET_WS/src/pal_gazebo_worlds/worlds"
+# Function to copy files with overwrite behavior
+copy_files() {
+  local source_folder="$1"
+  local target_folder="$2"
 
-echo "Copying world files..."
-for file in "$WORLD_SRC"/*; do
-    filename=$(basename "$file")
-    cp -v "$file" "$WORLD_DST/$filename"    # Only overwrites files with the same name
-done
+  echo "➤ Copying from $source_folder to $target_folder..."
 
-# === 3. Add or overwrite model folders ===
-MODELS_SRC="$SRC_DIR/models"
-MODELS_DST="$TARGET_WS/src/pal_gazebo_worlds/models"
+  if [[ ! -d "$source_folder" ]]; then
+    echo "Source folder not found: $source_folder"
+    return
+  fi
 
-echo "Copying model files..."
-for item in "$MODELS_SRC"/*; do
-    name=$(basename "$item")
-    if [ -d "$item" ]; then
-        cp -vr "$item" "$MODELS_DST/"       # Copy full model directories
-    else
-        cp -v "$item" "$MODELS_DST/"        # Copy loose model files if any
-    fi
-done
+  mkdir -p "$target_folder"  # Create target if it doesn't exist
+  cp -r "$source_folder"/* "$target_folder"/
 
-# === 4. Build the workspace and source the environment ===
-echo "Rebuilding the workspace..."
-cd "$TARGET_WS"
-colcon build --symlink-install
+  echo "Copy completed: $(basename "$source_folder")"
+}
 
-echo "Sourcing the environment..."
-source "$TARGET_WS/install/setup.bash"
+# Perform copies for each category
+copy_files "$CUSTOM_DIR/launch" "$TARGET_LAUNCH"
+copy_files "$CUSTOM_DIR/worlds" "$TARGET_WORLDS"
+copy_files "$CUSTOM_DIR/models" "$TARGET_MODELS"
 
-echo "File copy and build completed successfully."
+cd "$ROOT_DIR/tiago_public_ws"
+# Build the workspace
+colcon build
 
+echo "All files have been copied successfully."
