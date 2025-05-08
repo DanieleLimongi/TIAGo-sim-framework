@@ -21,7 +21,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'head_scan_client = tiago_head_scan.head_scan_client:main',
+            'head_movement_node = tiago_head_scan.head_movement_node:main',
             'aruco_detector_node = tiago_head_scan.aruco_detector_node:main',
         ],
     },

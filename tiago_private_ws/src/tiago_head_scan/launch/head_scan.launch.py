@@ -5,8 +5,8 @@ def generate_launch_description():
     return LaunchDescription([
         Node(
             package='tiago_head_scan',
-            executable='head_scan_client',
-            name='head_scan_client',
+            executable='head_movement_node',
+            name='head_movement_node',
             output='screen'
         ),
         Node(

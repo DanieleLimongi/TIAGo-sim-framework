@@ -5,9 +5,9 @@ from control_msgs.action import FollowJointTrajectory
 from trajectory_msgs.msg import JointTrajectoryPoint
 from trajectory_msgs.msg import JointTrajectory
 
-class HeadScanClient(Node):
+class HeadMovement(Node):
     def __init__(self):
-        super().__init__('head_scan_client')
+        super().__init__('head_movement_node')
         self._action_client = ActionClient(self, FollowJointTrajectory, '/head_controller/follow_joint_trajectory')
 
     def send_goal(self):
@@ -48,7 +48,7 @@ class HeadScanClient(Node):
 
 def main(args=None):
     rclpy.init(args=args)
-    node = HeadScanClient()
+    node = HeadMovement()
     node.send_goal()
     rclpy.spin(node)
 
