@@ -25,7 +25,7 @@ class ArucoDetector(Node):
         self.camera_matrix = None
         self.dist_coeffs = None
 
-        # Subscribers
+        # Subscribers alla camera, camera info e tf
         self.create_subscription(Image, '/head_front_camera/rgb/image_raw', self.image_callback, 10)
         self.create_subscription(CameraInfo, '/head_front_camera/rgb/camera_info', self.camera_info_callback, 10)
 
@@ -41,13 +41,13 @@ class ArucoDetector(Node):
         self.camera_matrix = np.array(msg.k).reshape((3, 3))
         self.dist_coeffs = np.array(msg.d)
         if not hasattr(self, 'camera_logged'):
-            self.get_logger().info("📷 Camera calibration received.")
+            self.get_logger().info("Camera calibration received.")
             self.camera_logged = True
 
 
     def image_callback(self, msg):
         if self.camera_matrix is None or self.dist_coeffs is None:
-            self.get_logger().warn('⏳ Waiting for camera info...')
+            self.get_logger().warn('Waiting for camera info...')
             return
 
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
@@ -63,12 +63,12 @@ class ArucoDetector(Node):
                 rvec = rvecs[i][0]
                 tvec = tvecs[i][0]
 
-                self.get_logger().info(f'📌 Marker ID: {marker_id[0]} - Camera Frame Pos: {tvec.round(3)}')
+                # self.get_logger().info(f'Marker ID: {marker_id[0]} - Camera Frame Pos: {tvec.round(3)}')
 
                 # -------- POSE IN CAMERA FRAME --------
                 pose_cam = PoseStamped()
                 pose_cam.header.stamp = self.get_clock().now().to_msg()
-                pose_cam.header.frame_id = 'head_front_camera_color_optical_frame'
+                pose_cam.header.frame_id = 'head_front_camera_optical_frame'
 
                 pose_cam.pose.position.x = float(tvec[0])
                 pose_cam.pose.position.y = float(tvec[1])
@@ -84,31 +84,32 @@ class ArucoDetector(Node):
                 pose_cam.pose.orientation.z = quat[2]
                 pose_cam.pose.orientation.w = quat[3]
 
+                # self.get_logger().info(f"Pose in camera frame: {pose_cam}")
+
                 self.pub_pose_camera.publish(pose_cam)
 
                 # -------- POSE IN BASE FRAME --------
                 try:
                     transform = self.tf_buffer.lookup_transform(
                         'base_footprint',
-                        'head_front_camera_color_optical_frame',
+                        # 'head_front_camera_color_optical_frame',
+                        'head_front_camera_optical_frame',
                         rclpy.time.Time())
+                    
+                    #self.get_logger().info(f"Trasformazione trovata! :) - Transform: {transform}")
 
+                    pose_base = tf2_geometry_msgs.do_transform_pose_stamped(pose_cam, transform) # ERRORE QUi
 
-                    pose_base = tf2_geometry_msgs.do_transform_pose(pose_cam, transform)
                     self.pub_pose_base.publish(pose_base)
-                    self.get_logger().debug(f"📦 Trasformazione riuscita. pose_base è: {pose_base}")
+                    # self.get_logger().info(f"Trasformazione riuscita. pose_base è: {pose_base}")
 
-
-                    self.get_logger().info(f'✅ Marker ID: {marker_id[0]} - Base Frame Pos: '
+                    self.get_logger().info(f'Marker ID: {marker_id[0]} - Base Frame Pos: '
                                         f'x={pose_base.pose.position.x:.2f}, '
                                         f'y={pose_base.pose.position.y:.2f}, '
                                         f'z={pose_base.pose.position.z:.2f}')
 
-
-
-
                 except Exception as e:
-                    self.get_logger().warn(f'⚠️ TF transform failed: {str(e)}')
+                    self.get_logger().warn(f'TF transform failed: {str(e)}')
 
             # Optional: show image
             cv2.aruco.drawDetectedMarkers(cv_image, corners, ids)

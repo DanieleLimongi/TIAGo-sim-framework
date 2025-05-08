@@ -27,7 +27,7 @@ _colcon_prefix_chain_powershell_source_script "/home/rocco/Desktop/fondamenti_di
 _colcon_prefix_chain_powershell_source_script "/home/rocco/Desktop/fondamenti_di_robotica/esercitazioni/esercitazione2/install\local_setup.ps1"
 _colcon_prefix_chain_powershell_source_script "/home/rocco/Desktop/fondamenti_di_robotica/esercitazioni/compito_per_casa/ros2_ws/install\local_setup.ps1"
 _colcon_prefix_chain_powershell_source_script "/home/rocco/Desktop/fondamenti_di_robotica/esercitazioni/esercitazione3/ros2_ws/install\local_setup.ps1"
-_colcon_prefix_chain_powershell_source_script "/home/rocco/Desktop/fondamenti_di_robotica/progetto/tiago_public_ws/install\local_setup.ps1"
+_colcon_prefix_chain_powershell_source_script "/home/rocco/Desktop/fondamenti_di_robotica/progetto/Tiago-Sim-Framework/tiago_public_ws/install\local_setup.ps1"
 
 # source this prefix
 $env:COLCON_CURRENT_PREFIX=(Split-Path $PSCommandPath -Parent)
