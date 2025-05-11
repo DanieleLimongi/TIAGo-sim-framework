@@ -6,9 +6,9 @@ This repository implements a simulation framework for the TIAGo robot to perform
 
 To run the simulation locally, the repository provides everything needed: it installs the official TIAGo simulation workspace and adds custom files for task execution.
 
-> ⚠️ **Important:** The `tiago_public_ws` workspace is installed **automatically inside this repository** using shell scripts. You do not need to clone it manually.
+> **Important:** The `tiago_public_ws` workspace is installed **automatically inside this repository** using shell scripts. You do not need to clone it manually.
 
-> 📎 **Reference:** The official TIAGo simulation repository is available here: [pal-robotics/tiago\_simulation](https://github.com/pal-robotics/tiago_simulation)
+> **Reference:** The official TIAGo simulation repository is available here: [pal-robotics/tiago\_simulation](https://github.com/pal-robotics/tiago_simulation)
 
 ---
 
@@ -22,7 +22,7 @@ To install prerequisites, download the TIAGo workspace, and copy custom simulati
 ./overwrite_files.sh
 ```
 
-> 💡 Make sure all scripts are executable:
+> Make sure all scripts are executable:
 >
 > ```bash
 > chmod +x install_prerequisites.sh setting_workspace.sh overwrite_files.sh
