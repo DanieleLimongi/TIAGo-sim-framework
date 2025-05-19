@@ -137,3 +137,7 @@ To start the full perception pipeline:
 ```bash
 ros2 launch tiago_head_scan head_scan.launch.py
 ```
+To start task 2
+```bash
+ros2 launch tiago_pick_place pick_place.launch.py
+```
