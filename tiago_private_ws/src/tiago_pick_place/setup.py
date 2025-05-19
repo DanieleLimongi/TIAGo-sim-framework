@@ -22,6 +22,8 @@ setup(
     entry_points={
         'console_scripts': [
             'bringup_config_node = tiago_pick_place.bringup_config_node:main',
+            'state_machine_node = tiago_pick_place.state_machine_node:main',
+            'ik_motion_planner = tiago_pick_place.ik_motion_planner:main',
         ],
     },
 )
