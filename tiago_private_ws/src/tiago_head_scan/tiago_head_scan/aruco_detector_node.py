@@ -107,7 +107,11 @@ class ArucoDetector(Node):
                     self.get_logger().info(f'Marker ID: {marker_id[0]} - Base Frame Pos: '
                                        f'x={pose_base.pose.position.x:.2f}, '
                                        f'y={pose_base.pose.position.y:.2f}, '
-                                       f'z={pose_base.pose.position.z:.2f}')
+                                       f'z={pose_base.pose.position.z:.2f}'
+                                       f' - Orientation: '
+                                       f'x={pose_base.pose.orientation.x:.2f}, '
+                                       f'y={pose_base.pose.orientation.y:.2f}, '
+                                       f'z={pose_base.pose.orientation.z:.2f}, ')
 
                 except Exception as e:
                     self.get_logger().warn(f'TF transform failed: {str(e)}')

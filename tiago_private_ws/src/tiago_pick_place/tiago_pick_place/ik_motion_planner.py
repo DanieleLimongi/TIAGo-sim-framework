@@ -16,7 +16,9 @@ class IKDirectCommander(Node):
         self.arm_client = ActionClient(self, FollowJointTrajectory, '/arm_controller/follow_joint_trajectory')
 
         # Posizione finale desiderata
-        x, y, z = 0.15, 0.062, 0.075
+        # x=0.70, y=-0.03, z=0.74
+        x, y, z = 0.70, -0.03, 0.74
+        
         T_goal = SE3(x, y, z)*SE3.RPY(0, 0, 0)
 
         self.get_logger().info(f"Tentativo di raggiungere: x={x}, y={y}, z={z}")

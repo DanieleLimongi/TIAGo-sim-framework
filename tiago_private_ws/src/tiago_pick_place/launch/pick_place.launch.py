@@ -8,5 +8,5 @@ def generate_launch_description():
             executable='bringup_config_node',
             name='initial_pose_commander',
             output='screen'
-        )
+        ),
     ])

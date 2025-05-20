@@ -21,9 +21,12 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'bringup_config_node = tiago_pick_place.bringup_config_node:main',
             'state_machine_node = tiago_pick_place.state_machine_node:main',
             'ik_motion_planner = tiago_pick_place.ik_motion_planner:main',
+            'test_move = tiago_pick_place.test_move:main',
+            'joint_state_publisher = tiago_pick_place.joint_state_publisher:main',
+            'initial_config_node = tiago_pick_place.initial_config_node:main',
+            'test_grip = tiago_pick_place.test_grip:main',
         ],
     },
 )
