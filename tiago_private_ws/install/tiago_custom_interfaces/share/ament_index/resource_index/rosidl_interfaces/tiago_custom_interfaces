@@ -1,4 +1,4 @@
-srv/MoveTo.idl
-srv/MoveTo.srv
-srv/MoveTo_Request.msg
-srv/MoveTo_Response.msg
+srv/ExecutePickPlaceTask.idl
+srv/ExecutePickPlaceTask.srv
+srv/ExecutePickPlaceTask_Request.msg
+srv/ExecutePickPlaceTask_Response.msg

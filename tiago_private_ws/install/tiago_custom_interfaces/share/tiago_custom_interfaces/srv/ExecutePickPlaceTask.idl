@@ -1,0 +1,24 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from tiago_custom_interfaces/srv/ExecutePickPlaceTask.srv
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/PoseStamped.idl"
+
+module tiago_custom_interfaces {
+  module srv {
+    struct ExecutePickPlaceTask_Request {
+      @verbatim (language="comment", text=
+        "posizione oggetto (es. pringles)")
+      geometry_msgs::msg::PoseStamped pick_pose;
+
+      @verbatim (language="comment", text=
+        "posizione target (es. tavolo)")
+      geometry_msgs::msg::PoseStamped place_pose;
+    };
+    struct ExecutePickPlaceTask_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

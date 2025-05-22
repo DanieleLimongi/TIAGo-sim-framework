@@ -17,8 +17,8 @@ class GripperTest(Node):
         goal.trajectory.joint_names = ['gripper_left_finger_joint', 'gripper_right_finger_joint']
         
         point = JointTrajectoryPoint()
-        # point.positions = [0.044, 0.044]  # apertura completa
-        point.positions = [0.0, 0.0]
+        point.positions = [0.044, 0.044]  # apertura completa
+        # point.positions = [0.0, 0.0]
         point.time_from_start = Duration(sec=2)
         goal.trajectory.points = [point]
 

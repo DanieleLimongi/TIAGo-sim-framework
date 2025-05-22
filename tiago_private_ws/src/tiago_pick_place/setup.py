@@ -29,6 +29,7 @@ setup(
             'test_grip = tiago_pick_place.test_grip:main',
             'test_move_2 = tiago_pick_place.test_move_2:main',
             'test_move_3 = tiago_pick_place.test_move_3:main',
+            'pick_place_executor = tiago_pick_place.pick_place_executor:main',
         ],
     },
 )
