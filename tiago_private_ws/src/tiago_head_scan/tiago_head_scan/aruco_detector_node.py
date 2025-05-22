@@ -87,7 +87,7 @@ class ArucoDetector(Node):
                 # -------- POSE IN BASE FRAME --------
                 try:
                     transform = self.tf_buffer.lookup_transform(
-                        'base_footprint',
+                        'base_link',
                         # 'head_front_camera_color_optical_frame',
                         'head_front_camera_optical_frame',
                         rclpy.time.Time())
@@ -111,7 +111,8 @@ class ArucoDetector(Node):
                                        f' - Orientation: '
                                        f'x={pose_base.pose.orientation.x:.2f}, '
                                        f'y={pose_base.pose.orientation.y:.2f}, '
-                                       f'z={pose_base.pose.orientation.z:.2f}, ')
+                                       f'z={pose_base.pose.orientation.z:.2f}, '
+                                       f'w={pose_base.pose.orientation.w:.2f}')
 
                 except Exception as e:
                     self.get_logger().warn(f'TF transform failed: {str(e)}')

@@ -27,6 +27,8 @@ setup(
             'joint_state_publisher = tiago_pick_place.joint_state_publisher:main',
             'initial_config_node = tiago_pick_place.initial_config_node:main',
             'test_grip = tiago_pick_place.test_grip:main',
+            'test_move_2 = tiago_pick_place.test_move_2:main',
+            'test_move_3 = tiago_pick_place.test_move_3:main',
         ],
     },
 )

@@ -9,6 +9,7 @@ import roboticstoolbox as rtb
 from spatialmath import SE3
 import numpy as np
 import os
+from scipy.spatial.transform import Rotation as R
 
 class MoveToFixedGoal(Node):
     def __init__(self):
@@ -25,12 +26,13 @@ class MoveToFixedGoal(Node):
 
         # Configurazione iniziale (torso + braccio)
         self.q_start = np.array([0.35, 0.07, 0.1, -3.1, 1.36, 2.05, 0.01, -0.05])
-        # x=0.61, y=-0.25, z=0.74
-        # Cocacola: Base Frame Pos: x=0.61, y=0.09, z=0.89
-        # self.goal_position = [0.61, 0.09, 0.89]  # posizione finale del braccio
-        # self.goal_position = [0.2,-0.6, 1.6]
-        self.goal_position = [0.5, -0.2, 0.5]
-        ## self.goal_position = self.robot.fkine(self.q_start).A[:3, 3].tolist()
+
+        # x=0.61, y=-0.11, z=0.74 - Orientation: x=0.01, y=0.00, z=-1.00, w=0.02
+        self.goal_position = {
+            'position': [0.61, 0.05, 0.70],
+            'orientation': [0.01, 0.00, -1.00, -0.05]  # quaternion [x, y, z, w]
+        }
+
         self.get_logger().info(f"Posizione iniziale: {self.q_start}")
         self.get_logger().info(f"Posizione finale: {self.goal_position}")
 
@@ -40,7 +42,20 @@ class MoveToFixedGoal(Node):
     def execute_motion(self):
         T0 = self.robot.fkine(self.q_start)
 
-        T_goal = SE3(self.goal_position)
+        # Estrai posizione e orientamento
+        pos = self.goal_position['position']
+        q_orig = self.goal_position['orientation']
+
+        # Crea rotazione originale e rotazione extra di 180° attorno a Z
+        r_orig = R.from_quat(q_orig)
+        r_z_180 = R.from_euler('z', 90, degrees=True)
+
+        # Composizione delle rotazioni
+        r_final = r_z_180 * r_orig
+        R_final = r_final.as_matrix()
+
+        # Costruzione SE3 completo
+        T_goal = SE3.Rt(R_final, pos)
 
         q_goal, *_ = self.robot.ik_LM(T_goal, q0=self.q_start)
 
@@ -61,7 +76,7 @@ class MoveToFixedGoal(Node):
 
         torso_point = JointTrajectoryPoint()
         torso_point.positions = [q[0]]
-        torso_point.time_from_start = Duration(sec=40)
+        torso_point.time_from_start = Duration(sec=4)
         torso_goal.trajectory.points = [torso_point]
 
         # --- Traiettoria braccio ---
@@ -73,7 +88,7 @@ class MoveToFixedGoal(Node):
 
         arm_point = JointTrajectoryPoint()
         arm_point.positions = q[1:].tolist()
-        arm_point.time_from_start = Duration(sec=5)
+        arm_point.time_from_start = Duration(sec=20)
         arm_goal.trajectory.points = [arm_point]
 
         # Invia entrambi
