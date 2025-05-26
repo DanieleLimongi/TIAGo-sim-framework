@@ -78,13 +78,15 @@ class StateMachine(Node):
             return
 
         obj, tgt = self.tasks[self.current_task_index]
+
         req = ExecutePickPlaceTask.Request()
-        req.object_id = obj
-        req.target_id = tgt
+        req.pick_pose = self.poses[obj]
+        req.place_pose = self.poses[tgt]
 
         self.get_logger().info(f"Eseguo pick '{obj}' → place '{tgt}'")
         fut = self.pick_place_client.call_async(req)
         fut.add_done_callback(self.task_done_callback)
+
 
     def task_done_callback(self, future):
         try:

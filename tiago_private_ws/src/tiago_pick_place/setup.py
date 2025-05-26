@@ -30,6 +30,7 @@ setup(
             'test_move_2 = tiago_pick_place.test_move_2:main',
             'test_move_3 = tiago_pick_place.test_move_3:main',
             'pick_place_executor = tiago_pick_place.pick_place_executor:main',
+            'sequential_initial_config_node = tiago_pick_place.sequential_initial_config_node:main',
         ],
     },
 )

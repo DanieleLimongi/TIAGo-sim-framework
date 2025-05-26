@@ -6,7 +6,7 @@ def generate_launch_description():
         # 1) nodo per la configurazione iniziale
         Node(
             package='tiago_pick_place',
-            executable='initial_config_node',      # o 'initial_config_node' se così l'hai chiamato in CMake
+            executable='sequential_initial_config_node',      # o 'initial_config_node' se così l'hai chiamato in CMake
             name='initial_pose_commander',
             output='screen'
         ),
