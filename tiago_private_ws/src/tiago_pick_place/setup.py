@@ -22,13 +22,8 @@ setup(
     entry_points={
         'console_scripts': [
             'state_machine_node = tiago_pick_place.state_machine_node:main',
-            'ik_motion_planner = tiago_pick_place.ik_motion_planner:main',
-            'test_move = tiago_pick_place.test_move:main',
             'joint_state_publisher = tiago_pick_place.joint_state_publisher:main',
-            'initial_config_node = tiago_pick_place.initial_config_node:main',
             'test_grip = tiago_pick_place.test_grip:main',
-            'test_move_2 = tiago_pick_place.test_move_2:main',
-            'test_move_3 = tiago_pick_place.test_move_3:main',
             'pick_place_executor = tiago_pick_place.pick_place_executor:main',
             'sequential_initial_config_node = tiago_pick_place.sequential_initial_config_node:main',
         ],

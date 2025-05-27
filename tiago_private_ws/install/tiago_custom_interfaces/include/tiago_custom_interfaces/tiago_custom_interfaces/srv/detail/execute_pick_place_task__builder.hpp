@@ -40,13 +40,29 @@ private:
 class Init_ExecutePickPlaceTask_Request_pick_pose
 {
 public:
-  Init_ExecutePickPlaceTask_Request_pick_pose()
-  : msg_(::rosidl_runtime_cpp::MessageInitialization::SKIP)
+  explicit Init_ExecutePickPlaceTask_Request_pick_pose(::tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request & msg)
+  : msg_(msg)
   {}
   Init_ExecutePickPlaceTask_Request_place_pose pick_pose(::tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request::_pick_pose_type arg)
   {
     msg_.pick_pose = std::move(arg);
     return Init_ExecutePickPlaceTask_Request_place_pose(msg_);
+  }
+
+private:
+  ::tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request msg_;
+};
+
+class Init_ExecutePickPlaceTask_Request_object_name
+{
+public:
+  Init_ExecutePickPlaceTask_Request_object_name()
+  : msg_(::rosidl_runtime_cpp::MessageInitialization::SKIP)
+  {}
+  Init_ExecutePickPlaceTask_Request_pick_pose object_name(::tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request::_object_name_type arg)
+  {
+    msg_.object_name = std::move(arg);
+    return Init_ExecutePickPlaceTask_Request_pick_pose(msg_);
   }
 
 private:
@@ -64,7 +80,7 @@ template<>
 inline
 auto build<::tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request>()
 {
-  return tiago_custom_interfaces::srv::builder::Init_ExecutePickPlaceTask_Request_pick_pose();
+  return tiago_custom_interfaces::srv::builder::Init_ExecutePickPlaceTask_Request_object_name();
 }
 
 }  // namespace tiago_custom_interfaces

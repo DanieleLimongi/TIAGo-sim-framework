@@ -40,7 +40,7 @@ class JointStateReader(Node):
             msg_out.data = q_vector
             self.publisher_.publish(msg_out)
 
-            self.get_logger().info(f'Pubblicato q_vector: {q_vector}')
+            # self.get_logger().info(f'Pubblicato q_vector: {q_vector}')
 
 def main(args=None):
     rclpy.init(args=args)

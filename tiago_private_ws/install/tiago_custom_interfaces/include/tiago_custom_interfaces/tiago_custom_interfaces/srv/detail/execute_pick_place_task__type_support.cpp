@@ -37,7 +37,24 @@ void ExecutePickPlaceTask_Request_fini_function(void * message_memory)
   typed_message->~ExecutePickPlaceTask_Request();
 }
 
-static const ::rosidl_typesupport_introspection_cpp::MessageMember ExecutePickPlaceTask_Request_message_member_array[2] = {
+static const ::rosidl_typesupport_introspection_cpp::MessageMember ExecutePickPlaceTask_Request_message_member_array[3] = {
+  {
+    "object_name",  // name
+    ::rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING,  // type
+    0,  // upper bound of string
+    nullptr,  // members of sub message
+    false,  // is array
+    0,  // array size
+    false,  // is upper bound
+    offsetof(tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request, object_name),  // bytes offset in struct
+    nullptr,  // default value
+    nullptr,  // size() function pointer
+    nullptr,  // get_const(index) function pointer
+    nullptr,  // get(index) function pointer
+    nullptr,  // fetch(index, &value) function pointer
+    nullptr,  // assign(index, value) function pointer
+    nullptr  // resize(index) function pointer
+  },
   {
     "pick_pose",  // name
     ::rosidl_typesupport_introspection_cpp::ROS_TYPE_MESSAGE,  // type
@@ -77,7 +94,7 @@ static const ::rosidl_typesupport_introspection_cpp::MessageMember ExecutePickPl
 static const ::rosidl_typesupport_introspection_cpp::MessageMembers ExecutePickPlaceTask_Request_message_members = {
   "tiago_custom_interfaces::srv",  // message namespace
   "ExecutePickPlaceTask_Request",  // message name
-  2,  // number of fields
+  3,  // number of fields
   sizeof(tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request),
   ExecutePickPlaceTask_Request_message_member_array,  // message members
   ExecutePickPlaceTask_Request_init_function,  // function to initialize message memory (memory has to be allocated)

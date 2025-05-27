@@ -42,17 +42,29 @@ struct ExecutePickPlaceTask_Request_
   : pick_pose(_init),
     place_pose(_init)
   {
-    (void)_init;
+    if (rosidl_runtime_cpp::MessageInitialization::ALL == _init ||
+      rosidl_runtime_cpp::MessageInitialization::ZERO == _init)
+    {
+      this->object_name = "";
+    }
   }
 
   explicit ExecutePickPlaceTask_Request_(const ContainerAllocator & _alloc, rosidl_runtime_cpp::MessageInitialization _init = rosidl_runtime_cpp::MessageInitialization::ALL)
-  : pick_pose(_alloc, _init),
+  : object_name(_alloc),
+    pick_pose(_alloc, _init),
     place_pose(_alloc, _init)
   {
-    (void)_init;
+    if (rosidl_runtime_cpp::MessageInitialization::ALL == _init ||
+      rosidl_runtime_cpp::MessageInitialization::ZERO == _init)
+    {
+      this->object_name = "";
+    }
   }
 
   // field types and members
+  using _object_name_type =
+    std::basic_string<char, std::char_traits<char>, typename std::allocator_traits<ContainerAllocator>::template rebind_alloc<char>>;
+  _object_name_type object_name;
   using _pick_pose_type =
     geometry_msgs::msg::PoseStamped_<ContainerAllocator>;
   _pick_pose_type pick_pose;
@@ -61,6 +73,12 @@ struct ExecutePickPlaceTask_Request_
   _place_pose_type place_pose;
 
   // setters for named parameter idiom
+  Type & set__object_name(
+    const std::basic_string<char, std::char_traits<char>, typename std::allocator_traits<ContainerAllocator>::template rebind_alloc<char>> & _arg)
+  {
+    this->object_name = _arg;
+    return *this;
+  }
   Type & set__pick_pose(
     const geometry_msgs::msg::PoseStamped_<ContainerAllocator> & _arg)
   {
@@ -116,6 +134,9 @@ struct ExecutePickPlaceTask_Request_
   // comparison operators
   bool operator==(const ExecutePickPlaceTask_Request_ & other) const
   {
+    if (this->object_name != other.object_name) {
+      return false;
+    }
     if (this->pick_pose != other.pick_pose) {
       return false;
     }

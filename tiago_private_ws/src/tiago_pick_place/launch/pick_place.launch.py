@@ -26,4 +26,11 @@ def generate_launch_description():
             name='pick_place_executor',
             output='screen'
         ),
+        # 4) nodo che pubblica lo stato dei giunti
+        Node(
+            package='tiago_pick_place',
+            executable='joint_state_publisher',
+            name='joint_state_publisher',
+            output='log'
+        ),
     ])

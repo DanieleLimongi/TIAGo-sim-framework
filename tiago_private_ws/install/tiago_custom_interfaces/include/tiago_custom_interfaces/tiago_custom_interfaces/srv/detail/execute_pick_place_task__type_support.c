@@ -13,6 +13,8 @@
 
 
 // Include directives for member types
+// Member `object_name`
+#include "rosidl_runtime_c/string_functions.h"
 // Member `pick_pose`
 // Member `place_pose`
 #include "geometry_msgs/msg/pose_stamped.h"
@@ -39,7 +41,24 @@ void tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupp
   tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__fini(message_memory);
 }
 
-static rosidl_typesupport_introspection_c__MessageMember tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_member_array[2] = {
+static rosidl_typesupport_introspection_c__MessageMember tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_member_array[3] = {
+  {
+    "object_name",  // name
+    rosidl_typesupport_introspection_c__ROS_TYPE_STRING,  // type
+    0,  // upper bound of string
+    NULL,  // members of sub message
+    false,  // is array
+    0,  // array size
+    false,  // is upper bound
+    offsetof(tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request, object_name),  // bytes offset in struct
+    NULL,  // default value
+    NULL,  // size() function pointer
+    NULL,  // get_const(index) function pointer
+    NULL,  // get(index) function pointer
+    NULL,  // fetch(index, &value) function pointer
+    NULL,  // assign(index, value) function pointer
+    NULL  // resize(index) function pointer
+  },
   {
     "pick_pose",  // name
     rosidl_typesupport_introspection_c__ROS_TYPE_MESSAGE,  // type
@@ -79,7 +98,7 @@ static rosidl_typesupport_introspection_c__MessageMember tiago_custom_interfaces
 static const rosidl_typesupport_introspection_c__MessageMembers tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_members = {
   "tiago_custom_interfaces__srv",  // message namespace
   "ExecutePickPlaceTask_Request",  // message name
-  2,  // number of fields
+  3,  // number of fields
   sizeof(tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request),
   tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_member_array,  // message members
   tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_init_function,  // function to initialize message memory (memory has to be allocated)
@@ -97,9 +116,9 @@ static rosidl_message_type_support_t tiago_custom_interfaces__srv__ExecutePickPl
 ROSIDL_TYPESUPPORT_INTROSPECTION_C_EXPORT_tiago_custom_interfaces
 const rosidl_message_type_support_t *
 ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(rosidl_typesupport_introspection_c, tiago_custom_interfaces, srv, ExecutePickPlaceTask_Request)() {
-  tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_member_array[0].members_ =
-    ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(rosidl_typesupport_introspection_c, geometry_msgs, msg, PoseStamped)();
   tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_member_array[1].members_ =
+    ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(rosidl_typesupport_introspection_c, geometry_msgs, msg, PoseStamped)();
+  tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_member_array[2].members_ =
     ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(rosidl_typesupport_introspection_c, geometry_msgs, msg, PoseStamped)();
   if (!tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_type_support_handle.typesupport_identifier) {
     tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__rosidl_typesupport_introspection_c__ExecutePickPlaceTask_Request_message_type_support_handle.typesupport_identifier =
@@ -131,7 +150,8 @@ ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(rosidl_typesupport_introspecti
 
 // Include directives for member types
 // Member `message`
-#include "rosidl_runtime_c/string_functions.h"
+// already included above
+// #include "rosidl_runtime_c/string_functions.h"
 
 #ifdef __cplusplus
 extern "C"

@@ -9,6 +9,9 @@ import numpy as np
 class JointTrajectorySender(Node):
     def __init__(self):
         super().__init__('joint_trajectory_sender')
+        self.arm_done = False
+        self.torso_done = False
+        self.motion_done = False
 
         self.arm_client = ActionClient(
             self, FollowJointTrajectory,
@@ -23,6 +26,12 @@ class JointTrajectorySender(Node):
             Trigger,
             '/initial_config/trigger',
             self.handle_trigger
+        )
+
+        self.status_srv = self.create_service(
+            Trigger, 
+            '/initial_config/completed', 
+            self.handle_motion_status
         )
 
         self.get_logger().info("Trigger per mettere in configurazione iniziale pronto.")
@@ -78,9 +87,60 @@ class JointTrajectorySender(Node):
             torso_goal.trajectory.points.append(torso_point)
             arm_goal.trajectory.points.append(arm_point)
 
-        self.torso_client.send_goal_async(torso_goal)
-        self.arm_client.send_goal_async(arm_goal)
-        self.get_logger().info("Traiettoria inviata!")
+        arm_future = self.arm_client.send_goal_async(arm_goal)
+        torso_future = self.torso_client.send_goal_async(torso_goal)
+
+        arm_future.add_done_callback(self.arm_goal_response_callback)
+        torso_future.add_done_callback(self.torso_goal_response_callback)
+
+    def arm_goal_response_callback(self, future):
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            self.get_logger().info('Goal per braccio non accettato')
+            return
+
+        self.get_logger().info('Goal per braccio accettato, in attesa del risultato...')
+        result_future = goal_handle.get_result_async()
+        result_future.add_done_callback(self.arm_result_callback)
+
+    def torso_goal_response_callback(self, future):
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            self.get_logger().info('Goal per torso non accettato')
+            return
+
+        self.get_logger().info('Goal per torso accettato, in attesa del risultato...')
+        result_future = goal_handle.get_result_async()
+        result_future.add_done_callback(self.torso_result_callback)
+
+    def arm_result_callback(self, future):
+        result = future.result().result
+        self.arm_done = True
+        self.check_all_movements_done()
+
+    def torso_result_callback(self, future):
+        result = future.result().result
+        self.torso_done = True
+        self.check_all_movements_done()
+
+    def check_all_movements_done(self):
+        if self.arm_done and self.torso_done:
+            self.get_logger().info('✅ Movimento complessivo finito!')
+            self.motion_done = True
+            self.arm_done = False
+            self.torso_done = False
+
+    def handle_motion_status(self, request, response):
+        if self.motion_done:
+            response.success = True
+            response.message = "Movimento complessivo completato"
+            self.motion_done = False  # reset per eventuale prossimo uso
+        else:
+            response.success = False
+            response.message = "Movimento non ancora finito"
+        return response
+
+
 
 def main(args=None):
     rclpy.init(args=args)

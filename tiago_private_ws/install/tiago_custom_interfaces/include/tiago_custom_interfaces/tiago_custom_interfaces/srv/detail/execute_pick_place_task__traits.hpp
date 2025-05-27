@@ -30,6 +30,13 @@ inline void to_flow_style_yaml(
   std::ostream & out)
 {
   out << "{";
+  // member: object_name
+  {
+    out << "object_name: ";
+    rosidl_generator_traits::value_to_yaml(msg.object_name, out);
+    out << ", ";
+  }
+
   // member: pick_pose
   {
     out << "pick_pose: ";
@@ -49,6 +56,16 @@ inline void to_block_style_yaml(
   const ExecutePickPlaceTask_Request & msg,
   std::ostream & out, size_t indentation = 0)
 {
+  // member: object_name
+  {
+    if (indentation > 0) {
+      out << std::string(indentation, ' ');
+    }
+    out << "object_name: ";
+    rosidl_generator_traits::value_to_yaml(msg.object_name, out);
+    out << "\n";
+  }
+
   // member: pick_pose
   {
     if (indentation > 0) {
@@ -114,11 +131,11 @@ inline const char * name<tiago_custom_interfaces::srv::ExecutePickPlaceTask_Requ
 
 template<>
 struct has_fixed_size<tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request>
-  : std::integral_constant<bool, has_fixed_size<geometry_msgs::msg::PoseStamped>::value> {};
+  : std::integral_constant<bool, false> {};
 
 template<>
 struct has_bounded_size<tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request>
-  : std::integral_constant<bool, has_bounded_size<geometry_msgs::msg::PoseStamped>::value> {};
+  : std::integral_constant<bool, false> {};
 
 template<>
 struct is_message<tiago_custom_interfaces::srv::ExecutePickPlaceTask_Request>

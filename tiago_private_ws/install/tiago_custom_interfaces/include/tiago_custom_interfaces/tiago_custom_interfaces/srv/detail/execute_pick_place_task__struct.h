@@ -18,6 +18,8 @@ extern "C"
 // Constants defined in the message
 
 // Include directives for member types
+// Member 'object_name'
+#include "rosidl_runtime_c/string.h"
 // Member 'pick_pose'
 // Member 'place_pose'
 #include "geometry_msgs/msg/detail/pose_stamped__struct.h"
@@ -25,9 +27,11 @@ extern "C"
 /// Struct defined in srv/ExecutePickPlaceTask in the package tiago_custom_interfaces.
 typedef struct tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request
 {
-  /// posizione oggetto (es. pringles)
+  /// nome oggetto, es. "cocacola" o "pringles"
+  rosidl_runtime_c__String object_name;
+  /// posizione oggetto
   geometry_msgs__msg__PoseStamped pick_pose;
-  /// posizione target (es. tavolo)
+  /// posizione destinazione
   geometry_msgs__msg__PoseStamped place_pose;
 } tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request;
 
@@ -46,7 +50,8 @@ typedef struct tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__Seque
 
 // Include directives for member types
 // Member 'message'
-#include "rosidl_runtime_c/string.h"
+// already included above
+// #include "rosidl_runtime_c/string.h"
 
 /// Struct defined in srv/ExecutePickPlaceTask in the package tiago_custom_interfaces.
 typedef struct tiago_custom_interfaces__srv__ExecutePickPlaceTask_Response

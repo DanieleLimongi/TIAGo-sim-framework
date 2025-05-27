@@ -6,15 +6,23 @@
 
 module tiago_custom_interfaces {
   module srv {
+    @verbatim (language="comment", text=
+      "richiesta")
     struct ExecutePickPlaceTask_Request {
       @verbatim (language="comment", text=
-        "posizione oggetto (es. pringles)")
+        "nome oggetto, es. \"cocacola\" o \"pringles\"")
+      string object_name;
+
+      @verbatim (language="comment", text=
+        "posizione oggetto")
       geometry_msgs::msg::PoseStamped pick_pose;
 
       @verbatim (language="comment", text=
-        "posizione target (es. tavolo)")
+        "posizione destinazione")
       geometry_msgs::msg::PoseStamped place_pose;
     };
+    @verbatim (language="comment", text=
+      "risposta")
     struct ExecutePickPlaceTask_Response {
       boolean success;
 

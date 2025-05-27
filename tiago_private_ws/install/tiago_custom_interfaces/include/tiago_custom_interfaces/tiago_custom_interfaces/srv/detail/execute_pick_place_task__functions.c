@@ -11,6 +11,8 @@
 #include "rcutils/allocator.h"
 
 // Include directives for member types
+// Member `object_name`
+#include "rosidl_runtime_c/string_functions.h"
 // Member `pick_pose`
 // Member `place_pose`
 #include "geometry_msgs/msg/detail/pose_stamped__functions.h"
@@ -19,6 +21,11 @@ bool
 tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__init(tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request * msg)
 {
   if (!msg) {
+    return false;
+  }
+  // object_name
+  if (!rosidl_runtime_c__String__init(&msg->object_name)) {
+    tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__fini(msg);
     return false;
   }
   // pick_pose
@@ -40,6 +47,8 @@ tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__fini(tiago_custom_in
   if (!msg) {
     return;
   }
+  // object_name
+  rosidl_runtime_c__String__fini(&msg->object_name);
   // pick_pose
   geometry_msgs__msg__PoseStamped__fini(&msg->pick_pose);
   // place_pose
@@ -50,6 +59,12 @@ bool
 tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__are_equal(const tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request * lhs, const tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request * rhs)
 {
   if (!lhs || !rhs) {
+    return false;
+  }
+  // object_name
+  if (!rosidl_runtime_c__String__are_equal(
+      &(lhs->object_name), &(rhs->object_name)))
+  {
     return false;
   }
   // pick_pose
@@ -73,6 +88,12 @@ tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__copy(
   tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request * output)
 {
   if (!input || !output) {
+    return false;
+  }
+  // object_name
+  if (!rosidl_runtime_c__String__copy(
+      &(input->object_name), &(output->object_name)))
+  {
     return false;
   }
   // pick_pose
@@ -272,7 +293,8 @@ tiago_custom_interfaces__srv__ExecutePickPlaceTask_Request__Sequence__copy(
 
 // Include directives for member types
 // Member `message`
-#include "rosidl_runtime_c/string_functions.h"
+// already included above
+// #include "rosidl_runtime_c/string_functions.h"
 
 bool
 tiago_custom_interfaces__srv__ExecutePickPlaceTask_Response__init(tiago_custom_interfaces__srv__ExecutePickPlaceTask_Response * msg)
