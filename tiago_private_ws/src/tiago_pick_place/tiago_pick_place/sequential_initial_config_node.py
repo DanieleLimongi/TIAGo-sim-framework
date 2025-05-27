@@ -125,7 +125,7 @@ class JointTrajectorySender(Node):
 
     def check_all_movements_done(self):
         if self.arm_done and self.torso_done:
-            self.get_logger().info('✅ Movimento complessivo finito!')
+            self.get_logger().info('Tiago in configurazione iniziale completata.')
             self.motion_done = True
             self.arm_done = False
             self.torso_done = False
