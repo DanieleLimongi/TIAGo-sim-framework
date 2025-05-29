@@ -35,8 +35,9 @@ def build_T_goal(pos, offset, side='left'):
     ])
     # applica offset verticale e laterale
     pos = np.asarray(pos).copy()
+    pos[0] += offset['front']
+    pos[1] += offset['side']
     pos[2] += offset['height']
-    pos[0] += offset['side']
 
     # rotazione aggiuntiva in base al side
     side = side.lower()
@@ -62,8 +63,10 @@ class PickPlaceExecutor(Node):
 
         # offset per ogni oggetto
         self.offsets = {
-            'cocacola': {'height': -0.07, 'side': -0.03},
-            'pringles': {'height':  0.00, 'side':  0.00},
+            'cocacola_pick': {'front': 0.00, 'side': -0.03, 'height': -0.07},
+            'cocacola_place': {'front': 0.00, 'side': 0.00, 'height': 0.09},
+            'pringles_pick': {'front': 0.00, 'side': 0.00, 'height': 0.00},
+            'pringles_place': {'front': 0.00, 'side': 0.00, 'height': 0.00},
         }
 
         # modello robot
@@ -85,7 +88,7 @@ class PickPlaceExecutor(Node):
 
         # action clients
         self.torso_client   = ActionClient(self, FollowJointTrajectory, '/torso_controller/follow_joint_trajectory', callback_group=self.cb_group)
-        self.arm_client     = ActionClient(self, FollowJointTrajectory, '/arm_controller/follow_joint_trajectory', callback_group=self.cb_group)
+        self.arm_client     = ActionClient(self, FollowJointTrajectory, '/arm_controller/follow_joint_trajectory',   callback_group=self.cb_group)
         self.gripper_client = ActionClient(self, FollowJointTrajectory, '/gripper_controller/follow_joint_trajectory', callback_group=self.cb_group)
 
         # service clients per attach/detach
@@ -187,10 +190,12 @@ class PickPlaceExecutor(Node):
                 request.place_pose.pose.position.y,
                 request.place_pose.pose.position.z
             ]
-            offset = self.offsets.get(obj, {'height': 0.0, 'side': 0.0})
+            offset_pick  = self.offsets.get(f'{obj}_pick',  {'front': 0.0, 'side': 0.0, 'height': 0.0})
+            offset_place = self.offsets.get(f'{obj}_place', {'front': 0.0, 'side': 0.0, 'height': 0.0})
 
             # --- PICK ---
-            await self.execute_pick(pick_pos, offset, 'left')
+            await self.open_gripper(obj)
+            await self.execute_pick(pick_pos, offset_pick, 'left')
             self.get_logger().info(f"[{obj}] Pick completato.")
             await asyncio.sleep(1.0)
 
@@ -199,13 +204,17 @@ class PickPlaceExecutor(Node):
             await self.close_gripper(obj)
 
             # --- PLACE ---
-            await self.execute_place(place_pos, offset, 'front')
+            await self.execute_place(place_pos, offset_place, 'front')
             self.get_logger().info(f"[{obj}] Arrivato in posizione di place.")
 
             # apre e stacca
             self.get_logger().info(f"[{obj}] Rilascio l'oggetto.")
             await self.open_gripper(obj)
 
+            # mi rimetto nella posizione iniziale
+            self.get_logger().info(f"[{obj}] Task completato con successo. Rimetto il robot in posizione iniziale.")
+            await self.go_back_to_initial_pose()
+            self.get_logger().info(f"[{obj}] Robot tornato in posizione iniziale.")
             return True
 
         except Exception as e:
@@ -213,63 +222,132 @@ class PickPlaceExecutor(Node):
             return False
 
     async def execute_pick(self, pick_pos, offset, side):
+        # 1. Costruzione delle pose cartesiane da seguire
         T_goal = build_T_goal(pick_pos, offset, side)
-        # punto intermedio a 20cm indietro
+
+        # Punto intermedio a 20cm indietro lungo Y
         T_mid = T_goal.A.copy()
         T_mid[1, 3] -= 0.2
         T_mid = SE3(T_mid)
 
-        ik_mid = self.robot.ikine_LM(T_mid, q0=self.current_q, joint_limits=True)
-        if not ik_mid.success:
-            raise RuntimeError("IK fallita per punto intermedio")
-        q_mid = ik_mid.q
+        T_list = [T_mid, T_goal]  # ordine da attuale → mid → goal
 
-        ik_goal = self.robot.ikine_LM(T_goal, q0=q_mid, joint_limits=True)
-        if not ik_goal.success:
-            raise RuntimeError("IK fallita per punto di presa")
-        q_goal = ik_goal.q
+        # 2. Cinematica inversa iterativa con selezione migliore
+        q_list = []
+        last_q = self.current_q
 
-        q_traj = np.vstack([
-            np.linspace(self.current_q, q_mid, 30),
-            np.linspace(q_mid, q_goal, 30)
-        ])
+        for i, T in enumerate(T_list):
+            candidates = []
+
+            for trial in range(50):
+                sol = self.robot.ikine_GN(T, q0=last_q, joint_limits=True, pinv=True, seed=trial)
+                if not sol.success:
+                    sol = self.robot.ikine_LM(T, q0=last_q, joint_limits=True, seed=trial)
+
+                if sol.success:
+                    candidates.append(sol.q)
+
+            if not candidates:
+                raise RuntimeError(f"[!] IK fallita per punto {i+1} in execute_pick")
+
+            best_q = min(candidates, key=lambda q: np.linalg.norm(q - last_q))
+            q_list.append(best_q)
+            last_q = best_q
+
+        # 3. Interpolazione tra current_q, q_mid e q_goal
+        N = 30
+        q_traj = []
+        for q_start, q_end in zip([self.current_q] + q_list[:-1], q_list):
+            segment = np.linspace(q_start, q_end, N)
+            q_traj.append(segment)
+        q_traj = np.vstack(q_traj)
+
+        # 4. Invio traiettoria
         await self.send_trajectory(q_traj)
 
+
     async def execute_place(self, place_pos, offset, side):
+        # 1. Costruzione delle pose cartesiane da seguire
         T_goal = build_T_goal(place_pos, offset, side)
 
-        # solleva di 20cm dalla config attuale
         T_up = self.robot.fkine(self.current_q).A.copy()
         T_up[2, 3] += 0.2
         T_up = SE3(T_up)
 
-        ik_up = self.robot.ikine_LM(T_up, q0=self.current_q, joint_limits=True)
-        if not ik_up.success:
-            raise RuntimeError("IK fallita per sollevamento")
-        q_up = ik_up.q
-
-        # poi sposta orizzontalmente a 20cm sopra il goal
         T_mid = T_goal.A.copy()
         T_mid[2, 3] += 0.2
         T_mid = SE3(T_mid)
 
-        ik_mid = self.robot.ikine_LM(T_mid, q0=q_up, joint_limits=True)
-        if not ik_mid.success:
-            raise RuntimeError("IK fallita per traslazione orizzontale")
-        q_mid = ik_mid.q
+        T_list = [T_up, T_mid, T_goal]
 
-        # infine discesa
-        ik_down = self.robot.ikine_LM(T_goal, q0=q_mid, joint_limits=True)
-        if not ik_down.success:
-            raise RuntimeError("IK fallita per discesa finale")
-        q_down = ik_down.q
+        # 2. Cinematica inversa iterativa come in execute_joint_trajectory
+        q_list = []
+        last_q = self.current_q
 
-        q_traj = np.vstack([
-            np.linspace(self.current_q, q_up, 20),
-            np.linspace(q_up, q_mid, 20),
-            np.linspace(q_mid, q_down, 20)
-        ])
+        for i, T in enumerate(T_list):
+            candidates = []
+
+            for trial in range(50):
+                sol = self.robot.ikine_GN(T, q0=last_q, joint_limits=True, pinv=True, seed=trial)
+                if not sol.success:
+                    sol = self.robot.ikine_LM(T, q0=last_q, joint_limits=True, seed=trial)
+
+                if sol.success:
+                    candidates.append(sol.q)
+
+            if not candidates:
+                raise RuntimeError(f"[!] IK fallita per punto {i+1} in tutti i tentativi")
+
+            best_q = min(candidates, key=lambda q: np.linalg.norm(q - last_q))
+            q_list.append(best_q)
+            last_q = best_q
+
+        # 3. Interpolazione lineare tra i punti
+        N = 30  # punti per segmento
+        q_traj = []
+        for q_start, q_end in zip([self.current_q] + q_list[:-1], q_list):
+            segment = np.linspace(q_start, q_end, N)
+            q_traj.append(segment)
+        q_traj = np.vstack(q_traj)
+
+        # 4. Invio traiettoria
         await self.send_trajectory(q_traj)
+
+    async def go_back_to_initial_pose(self):
+        self.get_logger().info("Torno alla configurazione iniziale...")
+
+        # Configurazione iniziale nota
+        q_finale = np.array([0.35, 0.07, 0.1, -3.1, 1.36, 2.05, 0.01, -0.05])
+
+        # Pose intermedia sollevata di 20cm dalla posizione corrente
+        T_mid = self.robot.fkine(self.current_q).A.copy()
+        T_mid[2, 3] += 0.20
+        T_mid = SE3(T_mid)
+
+        # Inversione cinematica con tentativi multipli
+        candidates = []
+        for trial in range(50):
+            sol = self.robot.ikine_GN(T_mid, q0=self.current_q, joint_limits=True, pinv=True, seed=trial)
+            if not sol.success:
+                sol = self.robot.ikine_LM(T_mid, q0=self.current_q, joint_limits=True, seed=trial)
+            if sol.success:
+                candidates.append(sol.q)
+
+        if not candidates:
+            raise RuntimeError("IK fallita per waypoint intermedio in tutti i tentativi")
+
+        # Scegli la configurazione più vicina alla corrente
+        q_mid = min(candidates, key=lambda q: np.linalg.norm(q - self.current_q))
+
+        # Costruisci la traiettoria: current → mid → final
+        q_traj = np.vstack([
+            np.linspace(self.current_q, q_mid, num=50),
+            np.linspace(q_mid, q_finale, num=50)
+        ])
+
+        await self.send_trajectory(q_traj)
+
+
 
     async def send_trajectory(self, q_traj: np.ndarray):
         # prepara i goal
