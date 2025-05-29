@@ -132,7 +132,7 @@ class StateMachine(Node):
         await self.wait_for_initial_motion_completion()
         for obj, tgt in self.tasks:
             await self.execute_pick_place(obj, tgt)
-            await self.wait_for_pick_place_completion()
+            # await self.wait_for_pick_place_completion()
 
             # self.get_logger().info(f"Simulazione pick '{obj}' e place '{tgt}'")
 

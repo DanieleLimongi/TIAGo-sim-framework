@@ -6,7 +6,7 @@ import asyncio
 from spatialmath import SE3
 from spatialmath.base import trnorm
 from scipy.spatial.transform import Rotation as Rot
-from roboticstoolbox import ERobot
+from roboticstoolbox import ERobot, ctraj
 
 import rclpy
 from rclpy.node import Node
@@ -63,10 +63,10 @@ class PickPlaceExecutor(Node):
 
         # offset per ogni oggetto
         self.offsets = {
-            'cocacola_pick': {'front': 0.00, 'side': -0.03, 'height': -0.07},
-            'cocacola_place': {'front': 0.00, 'side': 0.00, 'height': 0.09},
-            'pringles_pick': {'front': 0.00, 'side': 0.00, 'height': 0.00},
-            'pringles_place': {'front': 0.00, 'side': 0.00, 'height': 0.00},
+            'cocacola_pick': {'front': -0.01, 'side': -0.03, 'height': -0.07},
+            'cocacola_place': {'front': -0.03, 'side': 0.00, 'height': 0.089999},
+            'pringles_pick': {'front': -0.01, 'side': -0.03, 'height': -0.1},
+            'pringles_place': {'front': -0.03, 'side': 0.00, 'height': 0.1465},
         }
 
         # modello robot
@@ -278,7 +278,11 @@ class PickPlaceExecutor(Node):
         T_mid[2, 3] += 0.2
         T_mid = SE3(T_mid)
 
-        T_list = [T_up, T_mid, T_goal]
+        # Interpolazione con ctraj per ottenere una posa intermedia tra T_up e T_mid
+        T_interp = ctraj(T_up, T_mid, 3)[1]  # la posa a metà strada (indice 1 su 3)
+
+        # Lista aggiornata delle pose da raggiungere
+        T_list = [T_up, T_interp, T_mid, T_goal]
 
         # 2. Cinematica inversa iterativa come in execute_joint_trajectory
         q_list = []
@@ -287,7 +291,7 @@ class PickPlaceExecutor(Node):
         for i, T in enumerate(T_list):
             candidates = []
 
-            for trial in range(50):
+            for trial in range((50)):
                 sol = self.robot.ikine_GN(T, q0=last_q, joint_limits=True, pinv=True, seed=trial)
                 if not sol.success:
                     sol = self.robot.ikine_LM(T, q0=last_q, joint_limits=True, seed=trial)
