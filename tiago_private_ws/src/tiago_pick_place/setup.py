@@ -26,6 +26,9 @@ setup(
             'test_grip = tiago_pick_place.test_grip:main',
             'pick_place_executor = tiago_pick_place.pick_place_executor:main',
             'sequential_initial_config_node = tiago_pick_place.sequential_initial_config_node:main',
+            'execute_motion_node = tiago_pick_place.execute_motion_node:main',
+            'move_to_initial_pose_node = tiago_pick_place.move_to_initial_pose_node:main',
+            'take_test = tiago_pick_place.take_test:main',
         ],
     },
 )

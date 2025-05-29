@@ -32,8 +32,8 @@ class ArucoDetector(Node):
         # Publishers
         self.pub_marker_1 = self.create_publisher(PoseStamped, '/aruco_marker/numero_1', 10)
         self.pub_marker_2 = self.create_publisher(PoseStamped, '/aruco_marker/numero_2', 10)
-        self.pub_marker_3 = self.create_publisher(PoseStamped, '/aruco_marker/numero_3', 10)
-        self.pub_marker_4 = self.create_publisher(PoseStamped, '/aruco_marker/numero_4', 10)
+        self.pub_marker_3 = self.create_publisher(PoseStamped, '/aruco_marker/numero_4', 10)
+        self.pub_marker_4 = self.create_publisher(PoseStamped, '/aruco_marker/numero_3', 10)
 
         # TF2 buffer e listener
         self.tf_buffer = tf2_ros.Buffer()

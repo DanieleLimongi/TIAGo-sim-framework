@@ -1,7 +1,7 @@
 import numpy as np
 from spatialmath import SE3
 from spatialmath.base import trnorm
-from scipy.spatial.transform import Rotation as R
+from scipy.spatial.transform import Rotation as Rot
 from roboticstoolbox import ERobot
 import rclpy
 from rclpy.node import Node
@@ -14,27 +14,27 @@ from std_msgs.msg import Float64MultiArray
 from std_srvs.srv import Trigger
 
 
-
-def build_T_goal(pos: np.ndarray, offset: dict, side: str = 'left') -> SE3:
-    pos = np.asarray(pos)
-    pos[2] += offset['height']
-    pos[1] += offset['side']
-    assert pos.shape == (3,), f"pos deve essere un vettore 3D, ho {pos.shape}"
-
-    R_BASE = np.array([
-        [-1.99960008e-02,  1.99960008e-02, -9.99600080e-01],
-        [ 9.99800040e-01,  1.99960008e-04, -1.99960008e-02],
-        [-1.99960008e-04, -9.99800040e-01, -1.99960008e-02]
-    ])
-    R_Y_180 = R.from_euler('y', 180, degrees=True).as_matrix()
-
-    R_goal = R_BASE @ R_Y_180 if side.lower() == 'right' else R_BASE
-    T = np.eye(4)
-    T[:3, :3] = R_goal
-    T[:3,  3] = pos
-    T_ortho = trnorm(T)
-
-    return SE3(T_ortho)
+def build_T_goal(self, pos, side='left'):
+        pos = np.asarray(pos)
+        R_BASE = np.array([
+            [-1.99960008e-02,  1.99960008e-02, -9.99600080e-01],
+            [ 9.99800040e-01,  1.99960008e-04, -1.99960008e-02],
+            [-1.99960008e-04, -9.99800040e-01, -1.99960008e-02]
+        ])
+        side = side.lower()
+        if side == 'right':
+            R_mod = Rot.from_euler('y', 180, degrees=True).as_matrix()
+        elif side == 'front':
+            R_mod = Rot.from_euler('y', 90, degrees=True).as_matrix()
+        elif side == 'oblique':
+            R_mod = Rot.from_euler('y', 45, degrees=True).as_matrix()
+        else:
+            R_mod = np.eye(3)
+        R_goal = R_BASE @ R_mod
+        T = np.eye(4)
+        T[:3, :3] = R_goal
+        T[:3, 3] = pos
+        return SE3(trnorm(T))
 
 
 class PickPlaceExecutor(Node):
@@ -96,7 +96,7 @@ class PickPlaceExecutor(Node):
             # TODO: gestire gripper (chiudi)
 
             self.get_logger().info("[service_callback] Inizio esecuzione PLACE")
-            self.execute_place(place_pos, offset, side='right')
+            self.execute_place(place_pos, offset, side='front')
 
             # TODO: gestire gripper (apri)
 

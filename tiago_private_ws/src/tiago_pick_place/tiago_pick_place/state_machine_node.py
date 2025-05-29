@@ -86,7 +86,7 @@ class StateMachine(Node):
         res = await self.wait_for_future(future)
 
         if res.success:
-            self.get_logger().info(f"Task completato: {res.message}")
+            self.get_logger().info(f"Task completato per {obj}")
         else:
             self.get_logger().error(f"Errore task: {res.message}")
 
