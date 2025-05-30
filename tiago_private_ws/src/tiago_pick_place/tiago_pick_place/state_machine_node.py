@@ -105,24 +105,6 @@ class StateMachine(Node):
                 break
             await asyncio.sleep(0.5)
 
-    async def wait_for_pick_place_completion(self):
-        client = self.create_client(Trigger, '/pick_place/completed')
-        self.get_logger().info("Aspetto che il task pick-place sia finito...")
-        while not client.wait_for_service(timeout_sec=1.0):
-            await asyncio.sleep(0.5)
-
-        req = Trigger.Request()
-        while True:
-            future = client.call_async(req)
-            res = await self.wait_for_future(future)
-            if res.success:
-                self.get_logger().info("Task pick-place completato!")
-                break
-            await asyncio.sleep(0.5)
-
-
-
-
     async def main(self):
         """"Funzione principale per eseguire la sequenza asincrona."""
         await self.wait_for_all_poses()                                 # 1. Attendi tutte le pose

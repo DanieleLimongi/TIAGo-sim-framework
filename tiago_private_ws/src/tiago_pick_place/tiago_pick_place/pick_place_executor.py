@@ -73,7 +73,7 @@ class PickPlaceExecutor(Node):
         self.robot = ERobot.URDF(
             '/home/rocco/Desktop/fondamenti_di_robotica/progetto/'
             'Tiago-Sim-Framework/tiago_private_ws/src/'
-            'tiago_description/tiago_robot.urdf'
+            'tiago_utils/tiago_robot.urdf'
         )
         self.current_q = None
         self.create_subscription(
